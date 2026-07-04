@@ -1,9 +1,13 @@
 import Link from 'next/link'
 import { useCart } from '../lib/cart'
+import { useI18n } from '../lib/i18n'
 import WhatsAppFloat from './WhatsAppFloat'
+import LanguageSwitcher from './LanguageSwitcher'
+import BottomNav from './BottomNav'
 
 export default function Layout({ children }) {
   const { totalItems } = useCart()
+  const { t } = useI18n()
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -19,16 +23,22 @@ export default function Layout({ children }) {
           </Link>
 
           {/* Nav */}
-          <nav className="flex items-center gap-4">
-            <Link href="/" className="text-sm text-gray-600 hover:text-gray-900 transition-colors">
-              首页
+          <nav className="flex items-center gap-3 md:gap-4">
+            <Link href="/" className="text-sm text-gray-600 hover:text-gray-900 transition-colors hidden md:inline">
+              {t('nav.home')}
             </Link>
-            <Link href="/?cat=服饰" className="text-sm text-gray-600 hover:text-gray-900 transition-colors">
-              服饰
+            <Link href="/?cat=服饰" className="text-sm text-gray-600 hover:text-gray-900 transition-colors hidden md:inline">
+              {t('nav.fashion')}
             </Link>
-            <Link href="/?cat=工艺品" className="text-sm text-gray-600 hover:text-gray-900 transition-colors">
-              工艺品
+            <Link href="/?cat=工艺品" className="text-sm text-gray-600 hover:text-gray-900 transition-colors hidden md:inline">
+              {t('nav.handicraft')}
             </Link>
+            <Link href="/orders" className="text-sm text-gray-600 hover:text-gray-900 transition-colors hidden md:inline">
+              {t('nav.orders')}
+            </Link>
+
+            {/* Language switcher */}
+            <LanguageSwitcher />
 
             {/* Cart link with badge */}
             <Link href="/cart" className="relative p-2 -mr-2">
@@ -46,20 +56,28 @@ export default function Layout({ children }) {
       </header>
 
       {/* Main content */}
-      <main className="flex-1">
+      <main className="flex-1 pb-14 md:pb-0">
         {children}
       </main>
 
       {/* Footer */}
       <footer className="border-t border-gray-100 py-8 mt-12">
         <div className="max-w-6xl mx-auto px-4 text-center text-xs text-gray-400">
-          <p className="mb-1">Malaysia Craft 马来西亚手作 &copy; 2026</p>
-          <p>WhatsApp 下单 · 全马配送</p>
+          <p className="mb-1">{t('footer.copyright')} &copy; {new Date().getFullYear()}</p>
+          <p className="mb-2">{t('footer.tagline')}</p>
+          <div className="flex items-center justify-center gap-3 mt-3">
+            <Link href="/privacy" className="hover:text-gray-600 transition-colors">{t('nav.privacy')}</Link>
+            <span>·</span>
+            <Link href="/terms" className="hover:text-gray-600 transition-colors">{t('nav.terms')}</Link>
+          </div>
         </div>
       </footer>
 
       {/* Floating WhatsApp contact */}
       <WhatsAppFloat />
+
+      {/* Mobile bottom navigation */}
+      <BottomNav />
     </div>
   )
 }

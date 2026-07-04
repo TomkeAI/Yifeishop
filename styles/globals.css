@@ -5,10 +5,18 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-white text-gray-900 antialiased;
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+
+  /* 移动端底部导航栏留白 */
+  @media (max-width: 768px) {
+    main {
+      padding-bottom: 3.5rem;
+    }
   }
 }
 
@@ -41,5 +49,28 @@
 
   .page-container {
     @apply max-w-6xl mx-auto px-4 py-6;
+  }
+
+  /* 骨架屏动画 */
+  .animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* 隐藏滚动条但保持滚动功能 */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }

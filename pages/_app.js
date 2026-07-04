@@ -1,6 +1,9 @@
 import React from 'react'
+import Head from 'next/head'
 import { CartProvider } from '../lib/cart'
+import { LanguageProvider } from '../lib/i18n'
 import Layout from '../components/Layout'
+import { SITE } from '../lib/config'
 import '../styles/globals.css'
 
 function ErrorFallback({ error }) {
@@ -39,11 +42,24 @@ class ErrorBoundary extends React.Component {
 export default function App({ Component, pageProps }) {
   return (
     <ErrorBoundary>
-      <CartProvider>
-        <Layout>
-          <Component {...pageProps} />
-        </Layout>
-      </CartProvider>
+      <LanguageProvider>
+        <CartProvider>
+          <Head>
+            <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+            <meta name="theme-color" content="#2b6c4d" />
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+            <meta name="description" content={SITE.description} />
+            <meta property="og:site_name" content={SITE.name} />
+            <meta property="og:type" content="website" />
+            <meta property="og:url" content={SITE.url} />
+            <meta property="og:title" content={`${SITE.name} · ${SITE.nameZh}`} />
+            <meta property="og:description" content={SITE.description} />
+          </Head>
+          <Layout>
+            <Component {...pageProps} />
+          </Layout>
+        </CartProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   )
 }

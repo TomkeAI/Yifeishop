@@ -1,15 +1,15 @@
-const PHONE = '60123456789' // ← 你的马来西亚 WhatsApp 号码
+import { WHATSAPP_NUMBER } from '../lib/config'
 
 export default function WhatsAppFloat() {
   const message = encodeURIComponent('Hi! 我想了解一下你们的产品。')
-  const url = `https://wa.me/${PHONE}?text=${message}`
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`
 
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#25D366] shadow-lg flex items-center justify-center hover:bg-[#1ebe5d] transition-colors active:scale-95"
+      className="fixed bottom-20 md:bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#25D366] shadow-lg flex items-center justify-center hover:bg-[#1ebe5d] transition-colors active:scale-95"
       aria-label="WhatsApp 联系"
     >
       <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">

@@ -1,0 +1,16 @@
+{
+  "name": "Malaysia Craft",
+  "short_name": "MC",
+  "description": "马来西亚手作 · Batik · Songket · 藤编 · 木雕",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2b6c4d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -2,13 +2,26 @@ import { useRouter } from 'next/router'
 import Link from 'next/link'
 import Head from 'next/head'
 import { useMemo, useState } from 'react'
-import products from '../data/products'
 import ProductCard from '../components/ProductCard'
 import SearchBar from '../components/SearchBar'
 import { useI18n } from '../lib/i18n'
 import { SITE } from '../lib/config'
+import staticProducts from '../data/products'
+import { getProductsFromKV, isKVAvailable } from '../lib/kv'
 
-export default function HomePage() {
+export async function getServerSideProps() {
+  let products = null
+  if (isKVAvailable()) {
+    products = await getProductsFromKV()
+  }
+  // 回退到静态数据
+  if (!products || products.length === 0) {
+    products = staticProducts
+  }
+  return { props: { products } }
+}
+
+export default function HomePage({ products: serverProducts }) {
   const router = useRouter()
   const { cat } = router.query
   const { t, productName, lang } = useI18n()
@@ -16,7 +29,7 @@ export default function HomePage() {
   const [sort, setSort] = useState('default')
 
   const filtered = useMemo(() => {
-    let list = cat ? products.filter(p => p.category === cat) : products
+    let list = cat ? serverProducts.filter(p => p.category === cat) : serverProducts
 
     // 搜索
     if (search.trim()) {
@@ -26,7 +39,7 @@ export default function HomePage() {
         (p.nameEn || '').toLowerCase().includes(q) ||
         (p.nameMs || '').toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
+        (p.description || '').toLowerCase().includes(q)
       )
     }
 
@@ -40,9 +53,9 @@ export default function HomePage() {
       sorted.sort((a, b) => productName(a).localeCompare(productName(b)))
     }
     return sorted
-  }, [cat, search, sort, productName])
+  }, [cat, search, sort, productName, serverProducts])
 
-  const featured = products.filter(p => p.featured)
+  const featured = serverProducts.filter(p => p.featured)
 
   const categoryTitle = cat ? t(cat === '服饰' ? 'nav.fashion' : 'nav.handicraft') : ''
 

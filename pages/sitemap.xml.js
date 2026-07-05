@@ -1,8 +1,17 @@
-import products from '../data/products'
+import staticProducts from '../data/products'
 import { SITE } from '../lib/config'
+import { getProductsFromKV, isKVAvailable } from '../lib/kv'
 
 export async function getServerSideProps({ res }) {
   const baseUrl = SITE.url
+
+  let products = null
+  if (isKVAvailable()) {
+    products = await getProductsFromKV()
+  }
+  if (!products || products.length === 0) {
+    products = staticProducts
+  }
 
   const staticPages = [
     { url: '', priority: '1.0', changefreq: 'weekly' },

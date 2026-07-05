@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import Head from 'next/head'
+import Link from 'next/link'
 import { useI18n } from '../lib/i18n'
 import { formatPrice, formatDate } from '../lib/format'
 import { SITE } from '../lib/config'
@@ -213,7 +214,12 @@ export default function AdminPage() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-lg font-bold text-gray-900">订单管理</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-lg font-bold text-gray-900">订单管理</h1>
+          <Link href="/admin/products" className="text-xs px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 transition-colors">
+            商品管理 →
+          </Link>
+        </div>
         <button
           onClick={handleLogout}
           className="text-xs text-gray-400 hover:text-gray-600 transition-colors"

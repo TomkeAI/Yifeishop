@@ -1,25 +1,33 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Head from 'next/head'
-import products from '../../data/products'
 import { useCart } from '../../lib/cart'
 import { useI18n } from '../../lib/i18n'
 import { WHATSAPP_NUMBER, SITE } from '../../lib/config'
 import { formatPrice } from '../../lib/format'
 import StockBadge from '../../components/StockBadge'
 import ProductCard from '../../components/ProductCard'
+import staticProducts from '../../data/products'
+import { getProductsFromKV, isKVAvailable } from '../../lib/kv'
 
-export async function getStaticPaths() {
-  const paths = products.map(p => ({ params: { id: p.id } }))
-  return { paths, fallback: false }
-}
+export async function getServerSideProps({ params }) {
+  let products = null
+  if (isKVAvailable()) {
+    products = await getProductsFromKV()
+  }
+  if (!products || products.length === 0) {
+    products = staticProducts
+  }
 
-export async function getStaticProps({ params }) {
   const product = products.find(p => p.id === params.id) || null
-  // 获取相关商品（同分类，排除自己，最多4个）
-  const related = product
-    ? products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4)
-    : []
+  if (!product) {
+    return { notFound: true }
+  }
+
+  const related = products
+    .filter(p => p.category === product.category && p.id !== product.id)
+    .slice(0, 4)
+
   return { props: { product, related } }
 }
 

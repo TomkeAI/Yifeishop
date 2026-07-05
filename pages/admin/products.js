@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useI18n } from '../../lib/i18n'
 import { formatPrice } from '../../lib/format'
 import { SITE } from '../../lib/config'
+import { compressImage } from '../../lib/imageCompress'
 
 const CATEGORIES = ['服饰', '工艺品']
 
@@ -488,7 +489,8 @@ function ProductForm({ initial, onSave, onCancel, onUpload, uploading, saving })
   const handleMainImageUpload = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const url = await onUpload(file)
+    const compressed = await compressImage(file, { maxWidth: 1200, quality: 0.80 })
+    const url = await onUpload(compressed)
     if (url) {
       update('image', url)
       update('images', [url, ...(form.images || []).filter(u => u !== form.image)])
@@ -499,7 +501,8 @@ function ProductForm({ initial, onSave, onCancel, onUpload, uploading, saving })
     const files = Array.from(e.target.files || [])
     const urls = []
     for (const file of files) {
-      const url = await onUpload(file)
+      const compressed = await compressImage(file, { maxWidth: 1200, quality: 0.80 })
+      const url = await onUpload(compressed)
       if (url) urls.push(url)
     }
     if (urls.length) {

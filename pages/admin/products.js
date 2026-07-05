@@ -116,14 +116,26 @@ export default function ProductAdmin() {
   const handleUpload = async (file) => {
     setUploading(true)
     try {
-      const formData = new FormData()
-      formData.append('file', file)
+      // 转为 base64 data URL 发送给 API
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = () => reject(new Error('Failed to read file'))
+        reader.readAsDataURL(file)
+      })
 
       const key = sessionStorage.getItem('admin_key') || password
       const res = await fetch('/api/upload', {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${key}` },
-        body: formData,
+        headers: {
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          data: dataUrl,
+          name: file.name,
+          type: file.type,
+        }),
       })
       const data = await res.json()
 

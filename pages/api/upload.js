@@ -2,7 +2,7 @@
  * 图片上传 API
  *
  * POST /api/upload  (需认证)
- *   body: FormData with file
+ *   body: { data: "data:image/webp;base64,xxxx", name: "photo.webp", type: "image/webp" }
  *   returns: { url: "https://xxx.public.blob.vercel-storage.com/..." }
  *
  * 需要环境变量 BLOB_READ_WRITE_TOKEN（Vercel Blob 自动注入）
@@ -32,26 +32,37 @@ export default async function handler(req, res) {
   }
 
   try {
-    const file = req.body
+    const { data, name, type } = req.body || {}
 
-    if (!file || !file.name) {
+    if (!data || !name) {
       return res.status(400).json({ error: 'No file provided' })
     }
 
-    // 限制文件大小 5MB
-    if (file.size && file.size > 5 * 1024 * 1024) {
-      return res.status(400).json({ error: 'File too large (max 5MB)' })
+    // 校验是 data URL 格式
+    if (!data.startsWith('data:')) {
+      return res.status(400).json({ error: 'Invalid data format' })
     }
 
     // 限制文件类型
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
-    if (file.type && !allowedTypes.includes(file.type)) {
+    if (type && !allowedTypes.includes(type)) {
       return res.status(400).json({ error: 'Invalid file type. Allowed: JPEG, PNG, WebP, GIF, SVG' })
     }
 
-    const blob = await put(`products/${file.name}`, file, {
+    // 从 data URL 提取 base64 → Buffer
+    const base64Data = data.split(',')[1]
+    const buffer = Buffer.from(base64Data, 'base64')
+
+    // 限制 5MB
+    if (buffer.length > 5 * 1024 * 1024) {
+      return res.status(400).json({ error: 'File too large (max 5MB)' })
+    }
+
+    // 上传到 Vercel Blob
+    const blob = await put(`products/${name}`, buffer, {
       access: 'public',
       addRandomSuffix: true,
+      contentType: type || 'image/webp',
     })
 
     return res.status(200).json({ url: blob.url })
@@ -59,11 +70,4 @@ export default async function handler(req, res) {
     console.error('Upload API error:', e)
     return res.status(500).json({ error: 'Upload failed: ' + e.message })
   }
-}
-
-// 禁用 body parser，让 Vercel Blob 处理 multipart
-export const config = {
-  api: {
-    bodyParser: false,
-  },
 }
